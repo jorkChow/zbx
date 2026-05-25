@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>99 and ZBX</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:Microsoft YaHei}
+        body{overflow-x:hidden;}
+        .login-box{width:100vw;height:100vh;background:linear-gradient(135deg,#ff9a9e,#fecfef);display:flex;justify-content:center;align-items:center;position:fixed;z-index:999}
+        .login-form{background:#fff;padding:40px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,0.2);text-align:center}
+        .login-form h2{color:#ff5e94;margin-bottom:30px}
+        .input-item{margin:15px 0}
+        .input-item input{width:280px;height:45px;padding:0 15px;border:2px solid #ff9a9e;border-radius:10px;outline:none;font-size:16px}
+        .login-btn{width:280px;height:45px;background:#ff5e94;color:#fff;border:none;border-radius:10px;font-size:18px;cursor:pointer}
+        .cover-box{width:100%;height:100vh;position:relative;overflow:hidden}
+        #cover-img{width:100%;height:100%;object-fit:cover;display:block}
+        .change-cover{position:absolute;bottom:20px;right:20px;background:rgba(255,94,148,0.9);color:#fff;padding:8px 15px;border-radius:20px;cursor:pointer;z-index:10}
+        #cover-input,#photo-input{display:none}
+        .main-page{display:none;background:#fff5f8;}
+        .heart-container{text-align:center;margin:30px 0;height:300px;position:relative}
+        .title{font-size:32px;color:#ff5e94;margin-bottom:20px}
+        .heart{width:150px;height:150px;background:#ff5e94;margin:0 auto;transform:rotate(-45deg);animation:beat 1.5s infinite ease-in-out;box-shadow:0 0 40px rgba(255,94,148,0.6);position:relative}
+        .heart::before,.heart::after{content:"";width:150px;height:150px;background:#ff5e94;border-radius:50%;position:absolute}
+        .heart::before{top:-75px;left:0}
+        .heart::after{top:0;left:75px}
+        .light{position:absolute;top:50%;left:50%;width:250px;height:250px;background:radial-gradient(circle,rgba(255,255,255,0.7),transparent 60%);animation:rotate 4s linear infinite;z-index:-1;transform:translate(-50%,-50%)}
+        .spot{position:absolute;width:6px;height:6px;background:#fff;border-radius:50%;box-shadow:0 0 8px #fff;animation:float 2s alternate infinite}
+        @keyframes beat{0%{transform:rotate(-45deg) scale(1)}50%{transform:rotate(-45deg) scale(1.15)}100%{transform:rotate(-45deg) scale(1)}}
+        @keyframes rotate{0%{transform:translate(-50%,-50%) rotate(0deg)}100%{transform:translate(-50%,-50%) rotate(360deg)}}
+        @keyframes float{0%{opacity:0.4;transform:translateY(0)}100%{opacity:1;transform:translateY(-15px)}}
+        .btn-group{display:flex;gap:20px;justify-content:center;margin:20px 0}
+        .func-btn{padding:12px 30px;background:#ff5e94;color:#fff;border:none;border-radius:30px;font-size:16px;cursor:pointer}
+        .section-title{text-align:center;color:#ff5e94;font-size:24px;margin:40px 0 20px}
+        .photo-list{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;padding:0 20px}
+        .photo-item{width:220px;background:#fff;padding:10px;border-radius:15px;box-shadow:0 5px 15px rgba(0,0,0,0.1)}
+        .photo-item img{width:100%;height:180px;object-fit:cover;border-radius:10px}
+        .oper-btn{padding:5px 8px;margin:5px;border:none;border-radius:5px;color:#fff;cursor:pointer}
+        .down{background:#4fc3f7}
+        .del{background:#ef5350}
+        .msg-box{max-width:700px;margin:0 auto;padding:0 20px}
+        .msg-input{width:100%;height:100px;padding:15px;border:2px solid #ff9a9e;border-radius:15px;outline:none;resize:none;margin-bottom:15px;font-size:16px}
+        .msg-item{background:#fff;padding:15px;border-radius:12px;margin-bottom:12px;position:relative}
+        .msg-text{font-size:16px;line-height:1.6}
+        .msg-time{font-size:12px;color:#999;margin-top:6px}
+        .del-msg{position:absolute;top:10px;right:10px;width:25px;height:25px;border-radius:50%;border:none;background:#ef5350;color:#fff;cursor:pointer}
+    </style>
+</head>
+<body>
+
+<div class="login-box" id="loginPage">
+    <div class="login-form">
+        <h2>99 and ZBX 专属空间</h2>
+        <div class="input-item"><input type="text" id="username" placeholder="用户名"></div>
+        <div class="input-item"><input type="password" id="password" placeholder="密码"></div>
+        <button class="login-btn" onclick="loginCheck()">登录</button>
+    </div>
+</div>
+
+<div class="main-page" id="mainPage">
+    <div class="cover-box">
+        <img id="cover-img" src="">
+        <label class="change-cover" for="cover-input">更换封面</label>
+        <input type="file" id="cover-input" accept="image/*" onchange="updateCover()">
+    </div>
+
+    <div class="heart-container">
+        <h1 class="title">99 and ZBX Forever</h1>
+        <div class="light"></div>
+        <div class="heart"></div>
+        <div class="spot" style="top:20%;left:25%"></div>
+        <div class="spot" style="top:60%;left:75%"></div>
+        <div class="spot" style="top:35%;left:60%"></div>
+    </div>
+
+    <div class="btn-group">
+        <label class="func-btn" for="photo-input">上传照片</label>
+        <button class="func-btn" onclick="submitMessage()">发布留言</button>
+    </div>
+    <input type="file" id="photo-input" accept="image/*" multiple onchange="uploadPhoto()">
+
+    <h2 class="section-title">照片墙</h2>
+    <div class="photo-list" id="photoWrap"></div>
+
+    <h2 class="section-title">留言板</h2>
+    <div class="msg-box">
+        <textarea class="msg-input" id="msgContent" placeholder="写下留言内容"></textarea>
+        <div id="msgWrap"></div>
+    </div>
+</div>
+
+<script>
+// 你的专属云端JSON地址
+const cloudUrl = "https://api.jsonstorage.net/v1/json/17ef12ad-6e7b-4857-9925-901ef2107b32/3f6aa2bb-988a-4806-88df-b648370b3d45";
+
+const userInfo = {name:"99zbx",pwd:"zbx99"};
+let cloudData = {cover:"", photos:[], messages:[]};
+
+async function loadCloud(){
+    let r = await fetch(cloudUrl);
+    cloudData = await r.json() || {cover:"",photos:[],messages:[]};
+    document.getElementById("cover-img").src = cloudData.cover || "https://picsum.photos/1920/1080";
+    render();
+}
+
+async function saveCloud(){
+    await fetch(cloudUrl, {
+        method:"PUT",
+        body:JSON.stringify(cloudData)
+    });
+}
+
+function loginCheck(){
+    let u = document.getElementById("username").value;
+    let p = document.getElementById("password").value;
+    if(u==userInfo.name && p==userInfo.pwd){
+        loginPage.style.display="none";
+        mainPage.style.display="block";
+        loadCloud();
+    }else alert("账号密码错误");
+}
+
+function updateCover(){
+    let f = cover_input.files[0];
+    if(!f)return;
+    let r = new FileReader();
+    r.onload = async e=>{
+        cloudData.cover = e.target.result;
+        cover_img.src = cloudData.cover;
+        await saveCloud();
+    }
+    r.readAsDataURL(f);
+}
+
+function uploadPhoto(){
+    let fs = photo_input.files;
+    for(let f of fs){
+        let r = new FileReader();
+        r.onload = async e=>{
+            cloudData.photos.push(e.target.result);
+            await saveCloud();
+            render();
+        }
+        r.readAsDataURL(f);
+    }
+}
+
+async function delPhoto(i){
+    cloudData.photos.splice(i,1);
+    await saveCloud();
+    render();
+}
+
+function downPhoto(src,name){
+    let a = document.createElement("a");
+    a.href=src; a.download=name; a.click();
+}
+
+async function submitMessage(){
+    let t = msgContent.value.trim();
+    if(!t)return alert("请输入留言");
+    cloudData.messages.unshift({
+        text:t,
+        time:new Date().toLocaleString()
+    });
+    await saveCloud();
+    msgContent.value="";
+    render();
+}
+
+async function delMsg(i){
+    cloudData.messages.splice(i,1);
+    await saveCloud();
+    render();
+}
+
+function render(){
+    let ph = "";
+    cloudData.photos.forEach((u,i)=>{
+        ph+=`
+        <div class="photo-item">
+            <img src="${u}">
+            <div>
+                <button class="oper-btn down" onclick="downPhoto('${u}','照片${i+1}.jpg')">下载</button>
+                <button class="oper-btn del" onclick="delPhoto(${i})">删除</button>
+            </div>
+        </div>`;
+    });
+    photoWrap.innerHTML=ph;
+
+    let mh="";
+    cloudData.messages.forEach((m,i)=>{
+        mh+=`
+        <div class="msg-item">
+            <p class="msg-text">${m.text}</p>
+            <p class="msg-time">${m.time}</p>
+            <button class="del-msg" onclick="delMsg(${i})">×</button>
+        </div>`;
+    });
+    msgWrap.innerHTML=mh;
+}
+</script>
+</body>
+</html>
